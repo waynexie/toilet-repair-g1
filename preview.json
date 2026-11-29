@@ -1,0 +1,22 @@
+{
+  "role": "independent-public-preview",
+  "notOfficialSite": true,
+  "officialSite": "https://waynexie.github.io/toilet-repair-g1/",
+  "officialCommit": "68b4f79435845b4f76f9740846a4361a2ee82f9f",
+  "gameplayCommit": "187b9831937b1fc2777023c2ebab50e3e531ee1b",
+  "gameplayShort": "187b983",
+  "pullRequest": "https://github.com/waynexie/toilet-repair-g1/pull/7",
+  "sourceBranch": "cursor/open-feedback-394f",
+  "badge": "187b983 / PR7 候选",
+  "saveKey": "toilet_g1_preview_pr7_187b983",
+  "officialSaveKey": "toilet_g1_v1",
+  "noticeSessionKey": "toilet_g1_preview_pr7_187b983_notice",
+  "freshQuery": "?fresh=1 deletes only the preview save key before the first read. It is not the isolation mechanism.",
+  "isolation": "Before src/game.js loads, localStorage getItem/setItem/removeItem remap toilet_g1_v1 onto toilet_g1_preview_pr7_187b983. clear() removes only that preview key. The official key is never passed to the underlying Storage methods.",
+  "diffFromGameplayCommit": [
+    "index.html loads preview-isolation.js before the game and shows the badge plus entry notice",
+    "preview-isolation.js is new",
+    "preview.json is new"
+  ],
+  "unchangedFromGameplayCommit": "src/, data/, assets/, and every other file"
+}
