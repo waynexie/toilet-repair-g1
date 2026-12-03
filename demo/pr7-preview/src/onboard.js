@@ -60,7 +60,7 @@ say=(function(orig){return function(t,d){if(obOn()){if(O&&O.water>.8){showBubble
 patLose=(function(orig){return function(){if(obOn()&&OB.hits<3)return;return orig();};})(patLose);
 rhythm=(function(orig){return function(up){const r=orig(up);if(!obOn()||OB.hits>=3)return r;const a=(OBC.steps||[]).find(s=>s.id==='S6_guide_rhythm');const k=(a&&a.tutorialAssist)||{rebounceScale:1.3,windowScale:1.5};
  return Object.assign({},r,{rebounceMs:r.rebounceMs*k.rebounceScale,windowMs:r.windowMs*k.windowScale});};})(rhythm);
-fxText=(function(orig){return function(q){if(obOn())OB.hits++;return orig(q);};})(fxText);
+fxText=(function(orig){return function(q){if(obOn()&&q!=='clear')OB.hits++;return orig(q);};})(fxText);
 drawObserveHint=(function(orig){return function(){if(obOn()){drawClogBar();return;}return orig();};})(drawObserveHint);
 portrait=(function(orig){return function(id,n,big){if(OB&&OB.bub&&OB.bub.mood==='shock'&&!big){const m=((OBC&&OBC.avatarBubbles&&OBC.avatarBubbles.moodAssets)||{})[id];if(m&&m.shock){const im=pimg(m.shock);if(im)return im;}}return orig(id,n,big);};})(portrait);
 clogCleared=(function(orig){return function(){orig();};})(clogCleared);
@@ -85,7 +85,7 @@ function drawTaskCard(){const c=OB.card;c.t+=1/60;const d=O.d;let a,s;
  else{a=Math.min(1,c.t/.2);const k=Math.min(1,c.t/.24),bk=1+2.56*Math.pow(k-1,3)+1.56*Math.pow(k-1,2);s=.92+.08*bk;}
  g.save();g.globalAlpha=a;g.fillStyle='rgba(43,30,20,.6)';g.fillRect(0,0,W,H);g.translate(195,518);g.scale(s,s);g.translate(-195,-518);
  const cp=v15('card_popup');if(cp)nineA(cp,24-36,424-36,342+72,188+72,120,120,120,120);else{rr(24,424,342,188,24);g.fillStyle='#FFF8EC';g.fill();}
- const im=portrait(custOf(),1,true);if(im)drawPortraitSq(im,155,384,80,16);
+ const cid=custOf()||'';avatarPlate(cid,155,384,80,16);const im=portrait(cid,1,true);if(im)drawPortraitSq(im,155,384,80,16);
  const who=cname(custOf())+'家',prob=(step('S2_task_card').title||'').split('·')[1]||'马桶堵了',pay='¥'+d.base,sep=' · ';
  const parts=[[who,700,BROWN],[sep,400,'#7A5A40'],[prob,700,BROWN],[sep,400,'#7A5A40'],[pay,700,'#A35A08']];
  let tw=0;parts.forEach(p=>{g.font=`${p[1]} 20px ${FXF}`;p.w=g.measureText(p[0]).width;tw+=p.w;});let x=195-tw/2;
@@ -135,7 +135,7 @@ window.__obGesture=function(kind){if(!OB)return;if(kind==='down'){OB.downSeq=(OB
  OB.gestureOpen=false;if(OB.paid&&!OB.armed){OB.armed=true;OB.armSeq=OB.downSeq||0;}};
 function answer(){if(!OB||OB.step!=='S10'||OB.ans!=null||!OB.armed)return;if((OB.downSeq||0)<=(OB.armSeq||0))return;OB.ans=0;audioInit();SFX.click();buzz(15);
  setTimeout(()=>{if(!OB)return;OB.step='S11';OB.st=0;OB.call={t:0,lt:0,i:0,phase:'type',shown:0,lines:callLines(),btn:null,end:null};},200);}
-function obToO2(){OB=null;save.tutorialDone=true;persist();S.idx=1;startOrderD(ORDERS[1]);O.callAccepted=true;O.msgIn=true;S.screen='play';}
+function obToO2(){OB=null;save.tutorialDone=true;S.idx=1;startOrderD(ORDERS[1]);O.callAccepted=true;O.msgIn=true;S.screen='play';}
 function drawPhoneRing(){const t=OB.rt||0,cyc=t%.6,on=cyc<.36;const im=pimg(on?'assets/ui/phone_floor_notify@2x.png':'assets/ui/phone_floor_idle@2x.png');
  const rot=-10+(on?4*Math.sin(cyc/.06*Math.PI):0);g.save();g.translate(W-48,H-80);g.rotate(rot*Math.PI/180);if(im)g.drawImage(im,-32,-48,64,96);g.restore();
  buttons.push({x:W-16-64,y:H-32-96,w:64,h:96,fn:answer});}
@@ -143,6 +143,7 @@ function dimIn(t,c){g.fillStyle=`rgba(36,24,16,${.8*clamp(t/.24,0,1)})`;g.fillRe
 function callHead(status,glow){const av=pimg('assets/characters/avatar_xiao_xu_call@2x.png');
  if(glow){const br=.8+.2*Math.sin(S.t*2*Math.PI/1.6);const gr=g.createRadialGradient(195,192,0,195,192,64);gr.addColorStop(0,'rgba(255,212,94,.35)');gr.addColorStop(1,'rgba(255,212,94,0)');g.save();g.globalAlpha=br;g.fillStyle=gr;g.fillRect(131,128,128,128);g.restore();
   [0,.8].forEach(o=>{const k=((S.t+o)%1.6)/1.6;g.beginPath();g.arc(195,192,48+24*k,0,7);g.strokeStyle=`rgba(255,212,94,${.6*(1-k)})`;g.lineWidth=2;g.stroke();});}
+ g.beginPath();g.arc(195,192,48,0,7);g.fillStyle=avatarFill('xiao_xu');g.fill();
  if(av){g.save();g.beginPath();g.arc(195,192,48,0,7);g.clip();g.drawImage(av,147,144,96,96);g.restore();}
  g.beginPath();g.arc(195,192,47,0,7);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.stroke();
  T(cname('xiao_xu'),195,270,2,'#FFFFFF');g.font=`400 14px ${FXF}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#E9D9C0';g.fillText(status,195,302);}
