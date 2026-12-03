@@ -9,14 +9,13 @@ function fail(m){console.error('FAIL',m);process.exitCode=1;throw new Error(m);}
  if(process.env.CHROME)launch.executablePath=process.env.CHROME;
  const b=await chromium.launch(launch);
  const ctx=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{localStorage.setItem('toilet_g1_v1',JSON.stringify({muted:true,reduced:false,best:{},tutorialDone:true}));});
  const p=await ctx.newPage();
  const errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  p.on('console',m=>{if(m.type()==='error'&&!/favicon|Failed to load resource/i.test(m.text()))errs.push(m.text());});
  p.on('response',r=>{if(r.status()>=400&&!/favicon/i.test(r.url()))errs.push(r.status()+' '+r.url());});
  await p.goto(ORIGIN+'/',{waitUntil:'domcontentloaded'});
- await p.evaluate(()=>localStorage.setItem('toilet_g1_v1',JSON.stringify({muted:true,reduced:false,best:{},tutorialDone:true})));
- await p.reload({waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>window.__G&&window.plungerCue);
  await p.evaluate(()=>{window.__judged=[];const orig=fxText;window.fxText=function(q){const pl=__G.O&&__G.O.plunger;window.__judged.push({q,bt:pl?+pl.bt.toFixed(3):null,hp:__G.O.hp,up:!!__G.S.upgraded});return orig(q);};});
  const tap=async(x,y)=>{await p.mouse.move(x,y);await p.mouse.down();await p.waitForTimeout(30);await p.mouse.up();await p.waitForTimeout(60);};
