@@ -55,7 +55,7 @@ function payText(v){return v>=1000?String(v):'¥'+v;}
 function TC(t,x,y,px,color,align){g.font=`700 ${px}px ${FXF}`;g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;g.fillText(t,x,y);}
 drawHUD=function(){
  if(O){slice('hud_card_c',16,48,80,104,12)||(rr(16,48,80,104,16),g.fillStyle='rgba(48,32,20,.75)',g.fill());
-  if(!hudAvatar()){avatar(custOf()||'hero',56,88,32);}
+  if(!hudAvatar())avatarPlate(custOf()||'',24,56,64,8);
   patBar(24,132,O.pat,O.d.patMax||4);
   if(O.patFlash>0)O.patFlash-=1/60;}
  // 金币胶囊 160×48：金币 32（上下左 8），数字 T2 白，右对齐右留 16
@@ -108,11 +108,14 @@ drawHeld=function(){if(!held||!O)return _drawHeld();const h=held;
   h.snapK=lerp(h.snapK||0,inR?1:0,.25);const sc=1+h.pop*.2;const an=plAnc(),x=lerp(h.x,an.x,h.snapK*.85),y=lerp(h.y+40,an.y,h.snapK*.85);
   if(h.id==='plunger')drawPlunger(x,y,0,S.upgraded,lerp(sc,an.s,h.snapK));else drawSnake(x,y,0,sc);return;}
  _drawHeld();};
-const FXT=[];function fxText(q){FXT.push({q,t:0});}
-function drawFxText(){for(let i=FXT.length-1;i>=0;i--){const f=FXT[i];f.t+=1/60;if(f.t>1){FXT.splice(i,1);continue;}const a=Math.min(1,(1-f.t)*3),y=420-f.t*24;g.save();g.globalAlpha=a;
- if(f.q==='perfect'||f.q==='good'){const t=f.q==='perfect'?'完美!':'好!';g.font=`700 40px ${FXF}`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle=BROWN;g.strokeText(t,BOWL.x,y);g.fillStyle='#5DBB63';g.fillText(t,BOWL.x,y);}
+const FXT=[];
+function fxLabel(q){return q==='perfect'?'完美!':q==='good'?'好!':q==='clear'?'通了!':'再稳点';}
+function fxText(q){FXT[0]={q,t:0};FXT.length=1;}
+function drawFxText(){const f=FXT[0];if(!f)return;f.t+=1/60;if(f.t>1){FXT.length=0;return;}const a=Math.min(1,(1-f.t)*3),y=420-f.t*24;g.save();g.globalAlpha=a;
+ if(f.q==='perfect'||f.q==='good'||f.q==='clear'){const t=fxLabel(f.q);g.font=`700 40px ${FXF}`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle=BROWN;g.strokeText(t,BOWL.x,y);g.fillStyle='#5DBB63';g.fillText(t,BOWL.x,y);}
  else{g.font=`700 16px ${FXF}`;const w=g.measureText('再稳点').width+24;rr(BOWL.x-w/2,y-14,w,28,14);g.fillStyle='rgba(255,248,236,.92)';g.fill();T('再稳点',BOWL.x,y,3,'#8A6F5A');}
- g.restore();}}
+ g.restore();}
+window.fxSlot=()=>FXT.map(f=>({q:f.q,label:fxLabel(f.q)}));
 // ---------- 疏通进度 ----------
 function drawClogBar(){if(!O||O.lock||!O.observed||(O.phase!=='work'&&O.phase!=='verify'))return;const n=Math.ceil(O.hpMax),left=Math.max(0,Math.ceil(O.hp-1e-6));
  O.barFx=O.barFx||[];if(O.barPrev==null)O.barPrev=left;if(left<O.barPrev){for(let i=left;i<O.barPrev;i++)O.barFx.push({i,t:.45});O.barPrev=left;}
@@ -156,7 +159,7 @@ drawBrief=function(){const d=O.d,M=orderMsg(d);
   return;}
  panel(200,330);
  T(M.urgent?'急单':appName()+' · '+cname(M.who),W/2,236,5,M.urgent?'#D9413A':'#8A6F5A');T(d.place,W/2,272,2);
- const im=portrait(custOf(),1,true);if(im)drawPortraitSq(im,W/2-32,296,64,8);else{g.font='54px sans-serif';g.textAlign='center';g.fillText(d.face,W/2,335);}
+ const pid=custOf()||'';avatarPlate(pid,W/2-32,296,64,8);const im=portrait(pid,1,true);if(im)drawPortraitSq(im,W/2-32,296,64,8);
  T(d.who,W/2,380,5,'#8A6F5A');
  const L=wrapT4(`“${M.text}”`,W-100);L.forEach((l,i)=>T(l,W/2,408+i*20,4));
  T(`工钱 ¥${d.base}`+(d.isCall?`（来电单 ×${d.payX}）`:''),W/2,456,5,'#5DBB63');
@@ -166,7 +169,7 @@ const _drawReveal=drawReveal;
 drawReveal=function(){const d=O.d;if(revealImg(d.key))return _drawReveal();const bgN=d.key==='lock_referral_1'?'doorway_zhao':'trans_stairwell';if(!fullBg(bgN))return _drawReveal();
  const client=d.client||((NAR.orders[d.key]||{}).client);const k=Math.min(1,S.revealT*3);
  g.fillStyle='rgba(43,30,20,.35)';g.fillRect(0,0,W,H);
- const im=client&&portrait(client,1,true);if(im){g.save();g.globalAlpha=k;drawPortraitSq(im,W/2-48,300,96,16);g.restore();}
+ avatarPlate(client||'',W/2-48,300,96,16);const im=client&&portrait(client,1,true);if(im){g.save();g.globalAlpha=k;drawPortraitSq(im,W/2-48,300,96,16);g.restore();}
  rr(24,416,W-48,d.line?156:72,24);g.fillStyle='#FFF8EC';g.fill();g.strokeStyle=BROWN;g.lineWidth=2;g.stroke();
  T(d.who,W/2,452,2);if(d.line){const L=wrapT4('“'+d.line+'”',W-96);L.forEach((l,i)=>T(l,W/2,492+i*20,4));}
  if(S.revealT>.4)T('点一下进门',W/2,d.line?548:470,5,'#8A6F5A');
@@ -181,7 +184,7 @@ const _drawEnd=drawEnd;drawEnd=function(){if(S.day===1)fullBg('trans_evening');_
 const _drawTitle=drawTitle;
 drawTitle=function(){if(!fullBg('title_bg'))return _drawTitle();const logo=uiImg('logo_title');
  if(logo)g.drawImage(logo,195-170,175-100,340,200);else{otxt('重生之我在',W/2,170,30,'#fff8eb');otxt('澳洲修马桶',W/2,215,42,'#ffcf3f');}
- primaryBtn('开工',W/2-90,560,180,()=>{S.idx=0;S.dex=[];S.times={};phoneReset();S.masterFree=0;S.doubleToday=0;S.giftToday=0;G2reset();startOrder(0);S.screen='brief';});
+ primaryBtn('开工',W/2-90,560,180,()=>{beginFromTitle();});
  T('建议用手机竖屏打开，戴耳机体验更好',W/2,656,5,'#FFF3DA','center',false);
  gearCircle(W/2,712);};
 // ---------- 美术 bowl_geometry_v2：积水贴合碗、纸团、鸭子、皮搋子落点、水桶 ----------

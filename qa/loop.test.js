@@ -13,15 +13,13 @@ function fail(m){console.error('FAIL',m);process.exitCode=1;throw new Error(m);}
  const b=await chromium.launch(launch);
  async function open(seed){
   const ctx=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:2,isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X)'});
+  await ctx.addInitScript(s=>{try{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');if(s)localStorage.setItem('toilet_g1_v1',JSON.stringify(s));else localStorage.removeItem('toilet_g1_v1');}}catch(e){}},seed||null);
   const p=await ctx.newPage();
   const errs=[];
   p.on('pageerror',e=>errs.push(e.message));
   p.on('console',m=>{if(m.type()==='error'&&!/favicon|Failed to load resource/i.test(m.text()))errs.push(m.text());});
   p.on('response',r=>{if(r.status()>=400&&!/favicon/i.test(r.url()))errs.push(r.status()+' '+r.url());});
   await p.goto(ORIGIN+'/',{waitUntil:'domcontentloaded'});
-  if(seed)await p.evaluate(s=>localStorage.setItem('toilet_g1_v1',JSON.stringify(s)),seed);
-  else await p.evaluate(()=>localStorage.removeItem('toilet_g1_v1'));
-  await p.reload({waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>window.__G&&window.__OB);
   return {ctx,p,errs};
  }

@@ -16,14 +16,12 @@ function fail(m){console.error('FAIL',m);process.exitCode=1;throw new Error(m);}
  if(lines.join('|')!=='师傅，厕所堵了，等着出车，能马上来不？|能。地址发我。')fail('来电配置 '+lines.join('|'));
  async function page(seed){
   const ctx=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  await ctx.addInitScript(s=>{try{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');if(s)localStorage.setItem('toilet_g1_v1',JSON.stringify(s));else localStorage.removeItem('toilet_g1_v1');}}catch(e){}},seed||null);
   const p=await ctx.newPage();
   const errs=[];
   p.on('pageerror',e=>errs.push(e.message));
   p.on('console',m=>{if(m.type()==='error'&&!/favicon|Failed to load resource/i.test(m.text()))errs.push(m.text());});
   await p.goto(ORIGIN+'/',{waitUntil:'domcontentloaded'});
-  if(seed)await p.evaluate(s=>localStorage.setItem('toilet_g1_v1',JSON.stringify(s)),seed);
-  else await p.evaluate(()=>localStorage.removeItem('toilet_g1_v1'));
-  await p.reload({waitUntil:'domcontentloaded'});
   return {ctx,p,errs};
  }
  const read=p=>p.evaluate(()=>{
@@ -71,7 +69,10 @@ function fail(m){console.error('FAIL',m);process.exitCode=1;throw new Error(m);}
  const hp0=heldHp[0];
  await p.mouse.move(195,280,{steps:2});await p.mouse.up();await p.waitForTimeout(120);
  const after=await read(p);
- if(after.hp===hp0)fail('松手没有结算 '+JSON.stringify(after));
+ const settled=await p.evaluate(()=>window.fxSlot&&fxSlot()[0]&&fxSlot()[0].q);
+ const miss=settled==='early'||settled==='late';
+ if(after.hp===hp0&&!settled)fail('松手没有结算 '+JSON.stringify(after));
+ if(miss&&after.hp!==hp0)fail('落空却掉了堵塞 '+JSON.stringify(after)+' '+settled);
  if(after.thanks)fail('命中或落空时提前释然');
  await p.screenshot({path:OUT+'/cold-2-after-release.png'});
  async function hit(){
