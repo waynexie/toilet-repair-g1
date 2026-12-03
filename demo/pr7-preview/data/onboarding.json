@@ -1,0 +1,239 @@
+{
+  "_note": "开局流程 v2 配置，见 docs/onboarding_v2.md。台词由叙事在 narrative.json 的 onboarding / bubbles 下填，这里只放键。",
+  "firstLaunch": {
+    "skipTitle": true,
+    "startScene": "home_wang",
+    "firstOrder": "o1"
+  },
+  "steps": [
+    {
+      "id": "S1_need_bubble",
+      "delayMs": 400,
+      "type": "avatar_bubble",
+      "lineKey": "orders.o1.bubbles.need",
+      "autoHideMs": 2400,
+      "skippable": true,
+      "trigger": "scene_ready",
+      "target": null
+    },
+    {
+      "id": "S2_task_card",
+      "delayMs": 800,
+      "type": "task_card",
+      "title": "王阿姨家·马桶堵了",
+      "payFrom": "o1",
+      "dismiss": "tap_any",
+      "trigger": "S1_need_bubble",
+      "target": null,
+      "skippable": true,
+      "fields": [
+        "customer",
+        "problem",
+        "pay"
+      ]
+    },
+    {
+      "id": "S3_guide_flush",
+      "type": "guide_soft",
+      "target": "flush_button",
+      "hand": "tap",
+      "hintKey": "hints.flush_first",
+      "blocking": false,
+      "trigger": "S2_task_card.closed",
+      "skippable": false,
+      "handAfterIdleMs": 3000,
+      "maskAfterIdleMs": 6000
+    },
+    {
+      "id": "S4_react",
+      "type": "avatar_bubble",
+      "lineKey": "orders.o1.bubbles.dont_flush",
+      "mood": "shock",
+      "autoHideMs": 2000,
+      "trigger": "flush_anim_done",
+      "target": null,
+      "skippable": true
+    },
+    {
+      "id": "S5_guide_tool",
+      "delayMs": 600,
+      "type": "guide_soft",
+      "target": "toolbox_slot_plunger",
+      "hand": "drag",
+      "dragTo": "bowl_rim",
+      "blocking": false,
+      "trigger": "S4_react",
+      "skippable": false,
+      "handAfterIdleMs": 0,
+      "maskAfterIdleMs": 6000
+    },
+    {
+      "id": "S6_guide_rhythm",
+      "type": "guide_hint",
+      "hintKey": "hints.ring_match",
+      "tutorialAssist": {
+        "hits": 3,
+        "rebounceScale": 1.3,
+        "windowScale": 1.5,
+        "noPatienceLoss": true
+      },
+      "trigger": "tool_placed",
+      "target": null,
+      "skippable": true
+    },
+    {
+      "id": "S7_clear",
+      "type": "fx",
+      "fx": [
+        "swirl_drain",
+        "screen_shake_light"
+      ],
+      "lineKey": "orders.o1.bubbles.thanks",
+      "trigger": "clog_cleared",
+      "target": null,
+      "skippable": true
+    },
+    {
+      "id": "S8_coins",
+      "delayMs": 800,
+      "type": "coin_drop_tap",
+      "to": "coin_capsule",
+      "trigger": "S7_clear",
+      "target": null,
+      "skippable": true,
+      "dropOn": "toilet_lid",
+      "tapToCollect": true,
+      "autoCollectMs": 4000
+    },
+    {
+      "id": "S9_result",
+      "type": "result_card",
+      "showAdButton": false,
+      "trigger": "coin_fly_done",
+      "target": null,
+      "skippable": true
+    },
+    {
+      "id": "S10_ring",
+      "delayMs": 600,
+      "type": "phone_ring",
+      "handAfterMs": 4000,
+      "autoAnswer": false,
+      "trigger": "result_closed",
+      "target": null,
+      "skippable": false,
+      "noAnswerFallback": {
+        "afterMs": 8000,
+        "action": "weixin_then_recall",
+        "patienceLoss": false
+      }
+    },
+    {
+      "id": "S11_call",
+      "type": "call_screen",
+      "caller": "xiao_xu",
+      "lineKeys": "calls.o2.script",
+      "typewriter": true,
+      "tapToComplete": true,
+      "hangup": false,
+      "confirm": "马上到",
+      "trigger": "phone_tapped",
+      "target": null,
+      "skippable": false
+    },
+    {
+      "id": "S12_order_card",
+      "type": "order_card",
+      "order": "o2",
+      "autoHideMs": 2000,
+      "trigger": "call_confirmed",
+      "target": null,
+      "skippable": true
+    },
+    {
+      "id": "S13_stairwell",
+      "type": "transition",
+      "scene": "trans_stairwell",
+      "durationMs": 800,
+      "skippable": true,
+      "trigger": "S12_order_card.closed",
+      "target": null
+    },
+    {
+      "id": "S14_guide_scoop",
+      "type": "guide_mask_conditional",
+      "when": "picked_plunger_at_water_gt_0.85 || idle_3000",
+      "target": "toolbox_slot_scoop",
+      "hintKey": "hints.too_full_scoop",
+      "until": "water_le_0.6",
+      "once": true,
+      "trigger": "o2_start",
+      "skippable": true
+    }
+  ],
+  "avatarBubbles": {
+    "maxConcurrent": 1,
+    "showMs": 2400,
+    "minGapMs": 4000,
+    "yieldToGuideHint": true,
+    "events": {
+      "order_start": "need",
+      "patience_lost_1": "chat",
+      "patience_lost_2": "urge",
+      "patience_last": "anxious",
+      "wrong_tool": "confused",
+      "idle_8000": "urge",
+      "cleared": "thanks"
+    },
+    "chatOnce": true,
+    "moodAssets": {
+      "wang_ayi": {
+        "shock": "assets/characters/avatar_wang_ayi_shock@2x.png"
+      },
+      "_note": "额外表情，不占 p 档位；没有对应图的客户 fallback 到当前 p 档"
+    }
+  },
+  "repeat": {
+    "flag": "tutorialDone",
+    "settingsReplay": true
+  },
+  "transitions": {
+    "_note": "制作人定：每天都直接进维修现场，整体要轻。只保留客户之间的楼道短转场，点任意处跳过；收工直接进结算，不再播晚上过场。",
+    "everyDay": {
+      "dayStart": null,
+      "betweenOrders": {
+        "scene": "trans_stairwell",
+        "durationMs": 800,
+        "tapToSkip": true
+      },
+      "dayEnd": null
+    },
+    "unused": [
+      "trans_morning",
+      "trans_road",
+      "trans_evening"
+    ]
+  },
+  "lockedPreview": {
+    "tool": "plunger_pro",
+    "showInToolboxFrom": "o1",
+    "price": 100,
+    "_note": "工具箱里灰着显示，点开只提示「¥100 解锁」，让玩家第一单就知道攒钱的目标"
+  },
+  "dayDisplay": {
+    "_note": "制作人定：保留天数，做轻。不做全屏标题和过场。",
+    "hud": false,
+    "dayStartBanner": false,
+    "settlement": {
+      "show": true,
+      "format": "第 {n} 天",
+      "position": "subtitle_under_title",
+      "title": "收工"
+    },
+    "settingsPanel": {
+      "show": true,
+      "format": "第 {n} 天"
+    },
+    "nextButton": "继续开工"
+  }
+}
