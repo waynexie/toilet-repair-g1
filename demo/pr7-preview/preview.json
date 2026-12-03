@@ -4,22 +4,24 @@
   "previewUrl": "https://waynexie.github.io/toilet-repair-g1/demo/pr7-preview/",
   "hosting": "GitHub Pages subpath demo/pr7-preview/ on the official site origin. Relative src/, data/, and assets/ resolve under /toilet-repair-g1/demo/pr7-preview/.",
   "officialSite": "https://waynexie.github.io/toilet-repair-g1/",
-  "officialCommit": "68b4f79435845b4f76f9740846a4361a2ee82f9f",
-  "gameplayCommit": "187b9831937b1fc2777023c2ebab50e3e531ee1b",
-  "gameplayShort": "187b983",
+  "officialCommit": "d55b2ab70c9e5df3ff1bb3489df897186a3dcc92",
+  "gameplayCommit": "fc37ef58caee6fd70591961f6877b74b0fad47b8",
+  "gameplayShort": "fc37ef58",
   "pullRequest": "https://github.com/waynexie/toilet-repair-g1/pull/7",
   "sourceBranch": "cursor/open-feedback-394f",
-  "badge": "187b983 / PR7 候选",
-  "saveKey": "toilet_g1_preview_pr7_187b983",
+  "badge": "fc37ef58 / PR7 候选",
+  "saveKey": "toilet_g1_preview_pr7_fc37ef58",
   "officialSaveKey": "toilet_g1_v1",
-  "noticeSessionKey": "toilet_g1_preview_pr7_187b983_notice",
-  "freshQuery": "?fresh=1 deletes only the preview save key before the first read. It is not the isolation mechanism.",
-  "isolation": "Before src/game.js loads, localStorage getItem/setItem/removeItem remap toilet_g1_v1 onto toilet_g1_preview_pr7_187b983. clear() removes only that preview key. The official key is never passed to the underlying Storage methods.",
+  "noticeSessionKey": "toilet_g1_preview_pr7_fc37ef58_notice",
+  "saveSchema": "This build writes progress in save.at. A returning-save retest must finish o1 and reach o2 on this build before refresh. An older 187b983 preview save has no save.at and is not read.",
+  "freshQuery": "?fresh=1 deletes only toilet_g1_preview_pr7_fc37ef58 before the first read. It is not the isolation mechanism. The button 「只清除预览档并重新进入」 and localStorage.clear() also delete only that preview key.",
+  "isolation": "Before src/game.js loads, localStorage getItem/setItem/removeItem remap toilet_g1_v1 onto toilet_g1_preview_pr7_fc37ef58. clear() removes only that preview key. The official key is never passed to the underlying Storage methods.",
   "placement": "Only files under demo/pr7-preview/. Official root index.html, src/, data/, assets/, and demo/a-clay/ stay on main.",
   "diffFromGameplayCommit": [
     "demo/pr7-preview/index.html loads preview-isolation.js before the game and shows the badge plus entry notice",
     "demo/pr7-preview/preview-isolation.js remaps the save key",
     "demo/pr7-preview/preview.json describes this subpath preview"
   ],
-  "unchangedFromGameplayCommit": "demo/pr7-preview/src/, demo/pr7-preview/data/, and demo/pr7-preview/assets/ are the gameplay tree from 187b983"
+  "unchangedFromGameplayCommit": "demo/pr7-preview/src/, demo/pr7-preview/data/, and demo/pr7-preview/assets/ are the gameplay tree from fc37ef58caee6fd70591961f6877b74b0fad47b8",
+  "acceptance": "Accept this candidate only at https://waynexie.github.io/toilet-repair-g1/demo/pr7-preview/. The official root https://waynexie.github.io/toilet-repair-g1/ remains the official site and must not be used to accept this candidate."
 }

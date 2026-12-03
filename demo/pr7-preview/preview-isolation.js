@@ -1,10 +1,10 @@
 'use strict';
-// Preview wrapper. Not part of gameplay commit 187b983.
+// Preview wrapper. Not part of gameplay commit fc37ef58caee6fd70591961f6877b74b0fad47b8.
 // Installs before src/game.js so the first localStorage read cannot use toilet_g1_v1.
 (function () {
   var OFFICIAL = 'toilet_g1_v1';
-  var PREVIEW = 'toilet_g1_preview_pr7_187b983';
-  var NOTICE = 'toilet_g1_preview_pr7_187b983_notice';
+  var PREVIEW = 'toilet_g1_preview_pr7_fc37ef58';
+  var NOTICE = 'toilet_g1_preview_pr7_fc37ef58_notice';
   var ls = window.localStorage;
   var rawGet = ls.getItem.bind(ls);
   var rawSet = ls.setItem.bind(ls);
@@ -63,13 +63,13 @@
 
   function isolationText() {
     var preview = rawGet(PREVIEW);
-    if (preview) return '隔离正常：预览键 toilet_g1_preview_pr7_187b983 已有存档。正式键 toilet_g1_v1 未使用。';
-    return '隔离已接上：游戏读写会进预览键 toilet_g1_preview_pr7_187b983。正式键 toilet_g1_v1 未使用。';
+    if (preview) return '隔离正常：预览键 toilet_g1_preview_pr7_fc37ef58 已有存档。正式键 toilet_g1_v1 未使用。';
+    return '隔离已接上：游戏读写会进预览键 toilet_g1_preview_pr7_fc37ef58。正式键 toilet_g1_v1 未使用。';
   }
 
   function bind() {
     var badge = document.getElementById('pr7-badge');
-    if (badge) badge.textContent = '187b983 / PR7 候选';
+    if (badge) badge.textContent = 'fc37ef58 / PR7 候选';
     var iso = document.getElementById('pr7-iso');
     function paint() { if (iso) iso.textContent = isolationText(); }
     paint();
@@ -93,8 +93,8 @@
   }
 
   window.__PREVIEW = {
-    gameplaySha: '187b9831937b1fc2777023c2ebab50e3e531ee1b',
-    shortSha: '187b983',
+    gameplaySha: 'fc37ef58caee6fd70591961f6877b74b0fad47b8',
+    shortSha: 'fc37ef58',
     pr: 7,
     officialKey: OFFICIAL,
     previewKey: PREVIEW,
